@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DSPM Admin — N'Medov Sales Academy</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+:root{--sand:#f5f0e8;--sand-dark:#e8e0d0;--warm:#d4c5a9;--charcoal:#2d2a26;--charcoal-light:#4a453d;--gold:#c8a835;--gold-light:#e0c94f;--red:#c0392b;--teal:#1a8a7d;--blue:#2c6fbb;--orange:#d4731a;--green:#27864a;--cream:#faf7f0;--white:#fff;--text:#2d2a26;--text-dim:#7a7267}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+.header{background:var(--charcoal);padding:16px 20px}
+.header-inner{max-width:1100px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.header-left{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;background:linear-gradient(135deg,var(--gold),var(--red));border-radius:14px;display:flex;align-items:center;justify-content:center;color:white;font-weight:900;font-size:15px}
+.header h1{font-size:18px;font-weight:700;color:var(--sand)}
+.header p{font-size:11px;color:rgba(245,240,232,.4)}
+.header-btns{display:flex;gap:8px}
+.hbtn{padding:8px 16px;border:none;border-radius:10px;font-family:'DM Sans';font-size:12px;font-weight:700;cursor:pointer;transition:all .2s}
+.hbtn-light{background:rgba(245,240,232,.1);color:var(--sand)}.hbtn-light:hover{background:rgba(245,240,232,.2)}
+.hbtn-gold{background:var(--gold);color:var(--charcoal)}.hbtn-gold:hover{background:var(--gold-light)}
+.main{max-width:1100px;margin:0 auto;padding:20px}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+.fbtn{padding:8px 16px;border:1px solid var(--sand-dark);border-radius:10px;background:var(--white);font-family:'DM Sans';font-size:12px;font-weight:600;color:var(--text-dim);cursor:pointer;transition:all .2s}
+.fbtn:hover{border-color:var(--warm)}.fbtn.active{background:var(--gold);border-color:var(--gold);color:var(--charcoal)}
+.search{padding:8px 14px;border:1px solid var(--sand-dark);border-radius:10px;background:var(--white);font-family:'DM Sans';font-size:12px;color:var(--text);margin-left:auto;width:180px}
+.search:focus{border-color:var(--gold);outline:none}
+.stats{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:20px}
+.stat{background:var(--white);border:1px solid var(--sand-dark);border-radius:14px;padding:16px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+.stat-val{font-family:'DM Serif Display',serif;font-size:28px;margin:4px 0}
+.stat-label{font-size:10px;color:var(--text-dim);font-weight:600;letter-spacing:1px;text-transform:uppercase}
+.table-wrap{background:var(--white);border:1px solid var(--sand-dark);border-radius:14px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.03)}
+table{width:100%;border-collapse:collapse}
+th{background:var(--cream);padding:10px 12px;font-size:11px;font-weight:700;text-align:left;color:var(--text-dim);letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--sand-dark);white-space:nowrap}
+td{padding:10px 12px;font-size:12px;border-bottom:1px solid var(--sand-dark)}
+tr:hover{background:rgba(200,168,53,.03)}
+.tag{padding:2px 8px;border-radius:6px;font-size:10px;font-weight:700;display:inline-block}
+.tag-blue{background:rgba(44,111,187,.1);color:var(--blue)}
+.tag-green{background:rgba(39,134,74,.1);color:var(--green)}
+.c-green{color:var(--green);font-weight:700}.c-gold{color:var(--gold);font-weight:700}.c-red{color:var(--red);font-weight:700}.c-dim{color:var(--text-dim)}
+.empty{text-align:center;padding:40px;color:var(--text-dim);font-size:14px}
+.loading{text-align:center;padding:40px;color:var(--text-dim)}
+@media(max-width:768px){.stats{grid-template-columns:repeat(3,1fr)}.table-wrap{overflow-x:auto}table{min-width:700px}.search{width:100%;margin-left:0}}
+@media(max-width:480px){.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="header"><div class="header-inner">
+  <div class="header-left"><div class="logo">N</div><div><h1>DSPM Admin</h1><p>Test natijalari</p></div></div>
+  <div class="header-btns"><button class="hbtn hbtn-light" onclick="loadData()">🔄 Yangilash</button><button class="hbtn hbtn-gold" onclick="exportCSV()">📥 CSV</button></div>
+</div></div>
+<div class="main">
+  <div class="filters" id="filters"></div>
+  <div class="stats" id="stats"></div>
+  <div class="table-wrap"><div id="tableContent"><div class="loading">Yuklanmoqda...</div></div></div>
+</div>
+<script>
+const URL="https://script.google.com/macros/s/AKfycbwhjIIAkCy3FE9_fRteAyGd-2uSzhVrIwU244YcpVjM3mAY4DS83HSRxAyp07I004p0/exec";
+let allData=[],filter='all',search='';
+
+async function loadData(){
+  document.getElementById('tableContent').innerHTML='<div class="loading">Yuklanmoqda...</div>';
+  try{
+    const r=await fetch(URL);const d=await r.json();
+    if(Array.isArray(d)){allData=d.reverse();renderAll();}
+    else{document.getElementById('tableContent').innerHTML='<div class="empty">Xatolik: '+(d.error||'Noma\'lum')+'</div>';}
+  }catch(e){document.getElementById('tableContent').innerHTML='<div class="empty">Xatolik: '+e.message+'</div>';}
+}
+
+function renderAll(){renderFilters();renderStats();renderTable();}
+
+function renderFilters(){
+  const oC=allData.filter(r=>r.testType==='oldin').length,kC=allData.filter(r=>r.testType==='keyin').length;
+  document.getElementById('filters').innerHTML=
+    `<button class="fbtn ${filter==='all'?'active':''}" onclick="filter='all';renderAll()">Hammasi (${allData.length})</button>`+
+    `<button class="fbtn ${filter==='oldin'?'active':''}" onclick="filter='oldin';renderAll()">📋 Oldin (${oC})</button>`+
+    `<button class="fbtn ${filter==='keyin'?'active':''}" onclick="filter='keyin';renderAll()">✅ Keyin (${kC})</button>`+
+    `<input class="search" placeholder="🔍 Qidirish..." value="${search}" oninput="search=this.value;renderTable()">`;
+}
+
+function getFiltered(){
+  return allData.filter(r=>{
+    if(filter!=='all'&&r.testType!==filter)return false;
+    if(search&&!(r.name||'').toLowerCase().includes(search.toLowerCase())&&!(r.region||'').toLowerCase().includes(search.toLowerCase()))return false;
+    return true;
+  });
+}
+
+function renderStats(){
+  const f=getFiltered(),n=f.length;
+  const avg=n?Math.round(f.reduce((a,r)=>a+(r.percentage||0),0)/n):0;
+  const catAvg=c=>n?Math.round(f.reduce((a,r)=>a+((r.categories&&r.categories[c])||0),0)/n):0;
+  const col=p=>p>=75?'c-green':p>=50?'c-gold':'c-red';
+  document.getElementById('stats').innerHTML=
+    `<div class="stat"><div class="stat-label">Jami</div><div class="stat-val">${n}</div></div>`+
+    `<div class="stat"><div class="stat-label">O'rtacha</div><div class="stat-val ${col(avg)}">${avg}%</div></div>`+
+    ['distribution','shelving','pricing','merchandising'].map(c=>
+      `<div class="stat"><div class="stat-label">${c.charAt(0).toUpperCase()+c.slice(1)}</div><div class="stat-val ${col(catAvg(c))}">${catAvg(c)}%</div></div>`
+    ).join('');
+}
+
+function getComp(name){
+  const o=allData.find(r=>r.name===name&&r.testType==='oldin');
+  const k=allData.find(r=>r.name===name&&r.testType==='keyin');
+  if(o&&k)return{o:o.percentage,k:k.percentage,d:k.percentage-o.percentage};
+  return null;
+}
+
+function renderTable(){
+  const f=getFiltered();
+  if(!f.length){document.getElementById('tableContent').innerHTML='<div class="empty">Natijalar yo\'q</div>';return;}
+  const col=p=>p>=75?'c-green':p>=50?'c-gold':'c-red';
+  let h='<table><thead><tr><th>Ism</th><th>Turi</th><th>%</th><th>D</th><th>S</th><th>P</th><th>M</th><th>O→K</th><th>Sana</th></tr></thead><tbody>';
+  f.forEach(r=>{
+    const c=getComp(r.name);
+    h+=`<tr>`;
+    h+=`<td><strong>${r.name||''}</strong><br><span style="font-size:10px;color:var(--text-dim)">${r.position||''} ${r.region?'· '+r.region:''}</span></td>`;
+    h+=`<td><span class="tag ${r.testType==='oldin'?'tag-blue':'tag-green'}">${r.testType==='oldin'?'Oldin':'Keyin'}</span></td>`;
+    h+=`<td class="${col(r.percentage)}"><strong>${r.percentage||0}%</strong></td>`;
+    ['distribution','shelving','pricing','merchandising'].forEach(cat=>{
+      h+=`<td class="c-dim">${r.categories?.[cat]||'—'}</td>`;
+    });
+    h+=`<td>${c?`<span class="${c.d>0?'c-green':c.d<0?'c-red':'c-dim'}">${c.d>0?'+':''}${c.d}%</span>`:'<span class="c-dim">—</span>'}</td>`;
+    h+=`<td style="font-size:10px;color:var(--text-dim)">${r.timestamp||''}</td></tr>`;
+  });
+  h+='</tbody></table>';
+  document.getElementById('tableContent').innerHTML=h;
+}
+
+function exportCSV(){
+  const f=getFiltered();if(!f.length)return;
+  const hd=['Sana','Ism','Lavozim','Hudud','Turi','%','D','S','P','M','System'];
+  const rows=f.map(r=>[r.timestamp||'',r.name,r.position||'',r.region||'',r.testType||'',(r.percentage||0)+'%',...['distribution','shelving','pricing','merchandising','system'].map(c=>((r.categories&&r.categories[c])||0)+'%')]);
+  const csv=[hd.join(','),...rows.map(r=>r.map(c=>`"${c}"`).join(','))].join('\n');
+  const b=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=window.URL.createObjectURL(b);a.download=`dspm_${new Date().toISOString().split('T')[0]}.csv`;a.click();
+}
+
+loadData();
+</script>
+</body>
+</html>
