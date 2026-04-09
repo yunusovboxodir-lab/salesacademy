@@ -182,8 +182,8 @@ function renderForm(){
   h+=`<div class="field"><label>${t.dealer}</label><input type="text" id="fDealer" value="${form.dealer}" placeholder="${t.dealerPh}" oninput="form.dealer=this.value"></div>`;
   h+=`<div class="field"><label>${t.region}</label><div class="region-grid">${REGIONS.map(r=>`<div class="region-btn ${form.region===r.v?'selected':''}" onclick="form.region='${r.v}';render()">${r[lang]}</div>`).join('')}</div></div></div>`;
   h+=`<div class="card"><div class="card-header"><span class="badge badge-gold">02</span><h3>${t.typeTitle}</h3></div><p style="font-size:13px;color:var(--text-dim);margin-bottom:14px;">${t.typeDesc}</p>`;
-  h+=`<div class="type-grid"><div class="type-btn ${testType==='oldin'?'selected-oldin':''}" onclick="testType='oldin';render()"><div class="icon">📋</div><div class="label">${t.before}</div><div class="sub">${t.beforeSub}</div></div>`;
-  h+=`<div class="type-btn ${testType==='keyin'?'selected-keyin':''}" onclick="testType='keyin';render()"><div class="icon">✅</div><div class="label">${t.after}</div><div class="sub">${t.afterSub}</div></div></div></div>`;
+  h+=`<div class="type-grid"><div class="type-btn ${testType==='oldin'?'selected-oldin':''}" onclick="testType='oldin';checkForm();render()"><div class="icon">📋</div><div class="label">${t.before}</div><div class="sub">${t.beforeSub}</div></div>`;
+  h+=`<div class="type-btn ${testType==='keyin'?'selected-keyin':''}" onclick="testType='keyin';checkForm();render()"><div class="icon">✅</div><div class="label">${t.after}</div><div class="sub">${t.afterSub}</div></div></div></div>`;
   const ok=form.name&&testType;
   h+=`<button class="btn ${ok?'btn-gold':''}" ${ok?'':'disabled'} onclick="section='test';render()">${t.start}</button>`;
   document.getElementById('mainContent').innerHTML=h;
@@ -240,7 +240,13 @@ function renderResult(){
   document.getElementById('mainContent').innerHTML=h;
 }
 
-function checkForm(){}
+function checkForm(){
+  const btn=document.querySelector('.main .btn');
+  if(!btn)return;
+  const ok=form.name&&testType;
+  btn.disabled=!ok;
+  btn.className='btn'+(ok?' btn-gold':'');
+}
 render();
 </script>
 </body>
